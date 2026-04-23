@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Decentralized Voting</title>
+    <script>
+        // Check for admin login status immediately
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin-login.html';
+        }
+    </script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #c0392b;
+            --light-bg: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: #333;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .container {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--secondary-color);
+            font-size: 1rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            margin-top: 0;
+            border-bottom: 2px solid var(--light-bg);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th,
+        td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--light-bg);
+        }
+
+        .status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-verified {
+            background-color: #d5f5e3;
+            color: #27ae60;
+        }
+
+        .status-pending {
+            background-color: #fdebd0;
+            color: #e67e22;
+        }
+
+        /* Success Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .success-icon-large {
+            width: 80px;
+            height: 80px;
+            background: #10b981;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #1e3a8a;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-message {
+            color: #64748b;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .modal-btn {
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .modal-btn:hover {
+            background: #0d9488;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(13, 148, 136, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Results Modal Specific */
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .consensus-info {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        .node-tag {
+            display: inline-block;
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-right: 5px;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>🗳️ Admin Dashboard</h1>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+
+        <!-- Real-time Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Voters</h3>
+                <div class="value" id="stat-total-voters">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Verified Voters</h3>
+                <div class="value" id="stat-verified-voters">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Elections</h3>
+                <div class="value" id="stat-active-elections">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Votes Cast</h3>
+                <div class="value" id="stat-total-votes">0</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+
+            <!-- Left Column: Election Management -->
+            <div>
+                <!-- Create Election -->
+                <div class="section-card">
+                    <h2 class="section-title">Create New Election</h2>
+                    <form id="createElectionForm">
+                        <div class="form-group">
+                            <label>Election Title</label>
+                            <input type="text" id="electionTitle" required placeholder="e.g. 2026 General Election">
+                        </div>
+                        <div class="form-group">
+                            <label>Start Date & Time</label>
+                            <div style="display: flex; gap: 1rem;">
+                                <input type="date" id="startDate" required style="flex:1">
+                                <input type="time" id="startTime" required style="flex:1">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date & Time</label>
+                            <div style="display: flex; gap: 1rem;">
+                                <input type="date" id="endDate" required style="flex:1">
+                                <input type="time" id="endTime" required style="flex:1">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Constituencies (Comma separated)</label>
+                            <input type="text" id="constituencies" placeholder="District A, District B, District C">
+                        </div>
+                        <button type="submit" class="btn">Create Election</button>
+                    </form>
+                </div>
+
+                <!-- List Elections -->
+                <div class="section-card">
+                    <h2 class="section-title">Active Elections</h2>
+                    <div id="electionsList">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Right Column: Candidate & Voter Management -->
+            <div>
+                <!-- Add Candidate -->
+                <div class="section-card">
+                    <h2 class="section-title">Add Candidate</h2>
+                    <form id="addCandidateForm">
+                        <div class="form-group">
+                            <label>Select Election</label>
+                            <select id="candidateElection" required>
+                                <option value="">-- Select Election --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Candidate Name</label>
+                            <input type="text" id="candidateName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Party Name</label>
+                            <input type="text" id="candidateParty" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Constituency</label>
+                            <select id="candidateConstituency" required>
+                                <option value="">-- Select Election First --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Symbol (Upload Image)</label>
+                            <input type="file" id="candidateSymbolFile" accept="image/*" required>
+                            <small style="display:block; margin-top:0.5rem; color:#666;">Or enter emoji/text (fallback
+                                if no file):</small>
+                            <input type="text" id="candidateSymbolText" placeholder="🦅" style="margin-top:0.5rem;">
+                        </div>
+                        <button type="submit" class="btn btn-success">Add Candidate</button>
+                    </form>
+                </div>
+
+                <!-- Voter Verification -->
+                <div class="section-card">
+                    <h2 class="section-title">Pending Voter Verifications</h2>
+                    <div style="margin-bottom: 1rem;">
+                        <button class="btn btn-warning" onclick="processAllPending()">Process All Pending Users</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table id="votersTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Voter ID</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        // --- Stats Loading ---
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API_BASE}/admin/stats`);
+                const data = await res.json();
+                document.getElementById('stat-total-voters').innerText = data.totalVoters;
+                document.getElementById('stat-verified-voters').innerText = data.verifiedVoters;
+                document.getElementById('stat-active-elections').innerText = data.activeElections;
+                document.getElementById('stat-total-votes').innerText = data.totalVotes;
+            } catch (e) {
+                console.error("Failed to load stats", e);
+            }
+        }
+
+        // --- Election Management ---
+        document.getElementById('createElectionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('electionTitle').value;
+            const sDate = document.getElementById('startDate').value;
+            const sTime = document.getElementById('startTime').value;
+            const eDate = document.getElementById('endDate').value;
+            const eTime = document.getElementById('endTime').value;
+            const constituencies = document.getElementById('constituencies').value.split(',').map(s => s.trim());
+
+            if (!sDate || !sTime || !eDate || !eTime) {
+                alert("Please select both date and time for start and end.");
+                return;
+            }
+
+            const startDate = `${sDate}T${sTime}`;
+            const endDate = `${eDate}T${eTime}`;
+
+            const res = await fetch(`${API_BASE}/elections`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, startDate, endDate, constituencies })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                alert('Election Created!');
+                loadStats();
+                loadElections();
+                e.target.reset();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+
+        // Load Elections into List and Candidate Dropdown
+        async function loadElections() {
+            const res = await fetch(`${API_BASE}/elections`);
+            const elections = await res.json();
+
+            const listContainer = document.getElementById('electionsList');
+            const candidateSelect = document.getElementById('candidateElection');
+
+            listContainer.innerHTML = '';
+            candidateSelect.innerHTML = '<option value="">-- Select Election --</option>';
+
+            elections.forEach(ele => {
+                // Add to List
+                const div = document.createElement('div');
+                div.style.borderBottom = '1px solid #eee';
+                div.style.padding = '0.5rem 0';
+                const dateOptions = {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                };
+
+                const startStr = new Date(ele.startDate).toLocaleString('en-US', dateOptions);
+                const endStr = new Date(ele.endDate).toLocaleString('en-US', dateOptions);
+
+                div.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <strong>${ele.title}</strong><br>
+                            <small>${startStr} - ${endStr}</small><br>
+                            <span class="status-badge status-${ele.status === 'ongoing' ? 'verified' : 'pending'}">${ele.status}</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; background-color: var(--warning-color);" onclick="openExtendModal('${ele.id}')">Extend</button>
+                            <button class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; background-color: ${ele.status === 'completed' ? 'var(--success-color)' : '#95a5a6'}; cursor: ${ele.status === 'completed' ? 'pointer' : 'not-allowed'}; opacity: ${ele.status === 'completed' ? '1' : '0.6'};" onclick="generateResults('${ele.id}')" ${ele.status === 'completed' ? '' : 'disabled'} title="${ele.status === 'completed' ? '' : 'Results can only be generated after election ends'}">Generate Results</button>
+                            <button class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="deleteElection('${ele.id}')">Delete</button>
+                        </div>
+                    </div>`;
+                listContainer.appendChild(div);
+
+                // Add to Dropdown
+                const opt = document.createElement('option');
+                opt.value = ele.id;
+                opt.innerText = ele.title;
+                // Store constituencies in data attribute for fancy dynamic loading
+                opt.dataset.constituencies = JSON.stringify(ele.constituencies);
+                candidateSelect.appendChild(opt);
+            });
+        }
+
+        // Dynamic Constituency Loading for Candidate Form
+        document.getElementById('candidateElection').addEventListener('change', (e) => {
+            const constituencySelect = document.getElementById('candidateConstituency');
+            const selectedOption = e.target.options[e.target.selectedIndex];
+
+            if (selectedOption.value) {
+                const districts = JSON.parse(selectedOption.dataset.constituencies || "[]");
+                constituencySelect.innerHTML = districts.map(d => `<option value="${d}">${d}</option>`).join('');
+            } else {
+                constituencySelect.innerHTML = '<option value="">-- Select Election First --</option>';
+            }
+        });
+
+        // --- Candidate Management ---
+        document.getElementById('addCandidateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const electionId = document.getElementById('candidateElection').value;
+            const name = document.getElementById('candidateName').value;
+            const party = document.getElementById('candidateParty').value;
+            const constituency = document.getElementById('candidateConstituency').value;
+
+            const fileInput = document.getElementById('candidateSymbolFile');
+            const textInput = document.getElementById('candidateSymbolText');
+
+            let symbol = textInput.value || "🦅"; // Default if nothing provided
+
+            // Check if file is uploaded
+            if (fileInput.files && fileInput.files[0]) {
+                try {
+                    symbol = await toBase64(fileInput.files[0]);
+                } catch (err) {
+                    console.error("Error reading file", err);
+                    alert("Error reading image file");
+                    return;
+                }
+            } else if (textInput.value) {
+                symbol = textInput.value;
+            }
+
+            const res = await fetch(`${API_BASE}/candidates`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ electionId, name, party, constituency, symbol })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                showSuccessModal('Candidate Added Successfully!');
+                e.target.reset();
+                // Clear file input label/preview if any (optional)
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+
+        // --- Success Modal Functions ---
+        function showSuccessModal(msg) {
+            document.getElementById('successMessage').textContent = msg;
+            document.getElementById('successModal').style.display = 'flex';
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').style.display = 'none';
+        }
+
+        // Close modal on outside click
+        window.onclick = function (event) {
+            const modal = document.getElementById('successModal');
+            if (event.target == modal) {
+                closeSuccessModal();
+            }
+        }
+
+        // Helper: Convert file to Base64
+        const toBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+
+        // --- Voter Verification ---
+        async function loadPendingVoters() {
+            const res = await fetch(`${API_BASE}/admin/users`);
+            const users = await res.json();
+
+            const tbody = document.querySelector('#votersTable tbody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                // Show only pending users
+                if (user.verificationStatus === 'pending') {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                    <td>${user.fullName}</td>
+                    <td>${user.voterId}</td>
+                    <td><span class="status-badge status-pending">Pending</span></td>
+                `;
+                    tbody.appendChild(tr);
+                }
+            });
+        }
+
+        async function processAllPending() {
+            if (!confirm(`Are you sure you want to process all pending users against the EC database?`)) return;
+
+            const res = await fetch(`${API_BASE}/admin/process-pending-users`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                alert(data.message);
+                loadPendingVoters();
+                loadStats();
+            } else {
+                alert(data.message || 'Error occurred during batch processing.');
+            }
+        }
+
+        async function verifyVoter(voterId, status) {
+            if (!confirm(`Are you sure you want to ${status} this voter?`)) return;
+
+            const res = await fetch(`${API_BASE}/admin/verify-voter`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ voterId, status })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                alert(data.message);
+                loadPendingVoters();
+                loadStats();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('adminLoggedIn');
+            window.location.href = 'voting-landing.html';
+        }
+
+        // --- Initialization ---
+        // Make functions global so they can be called from HTML
+        window.verifyVoter = verifyVoter;
+        window.processAllPending = processAllPending;
+        window.logout = logout;
+
+        loadStats();
+        loadElections();
+        loadPendingVoters();
+
+        // --- Delete & Extend Election Functions ---
+
+        async function deleteElection(id) {
+            if (!confirm("Are you sure you want to delete this election? This action cannot be undone.")) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/elections/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Election Deleted');
+                    loadElections();
+                    loadStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (e) {
+                console.error("Delete failed", e);
+                alert("Failed to delete election");
+            }
+        }
+
+        function openExtendModal(id) {
+            document.getElementById('extendElectionId').value = id;
+            document.getElementById('extendModal').style.display = 'flex';
+        }
+
+        function closeExtendModal() {
+            document.getElementById('extendModal').style.display = 'none';
+        }
+
+        async function submitExtension() {
+            const id = document.getElementById('extendElectionId').value;
+            const eDate = document.getElementById('extendDate').value;
+            const eTime = document.getElementById('extendTime').value;
+
+            if (!eDate || !eTime) {
+                alert("Please select both date and time.");
+                return;
+            }
+
+            const endDate = `${eDate}T${eTime}`;
+
+            try {
+                const res = await fetch(`${API_BASE}/elections/${id}/extend`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ endDate })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeExtendModal();
+                    showSuccessModal('Election Extended Successfully!');
+                    loadElections();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (e) {
+                console.error("Extension failed", e);
+                alert("Failed to extend election");
+            }
+        }
+
+        // --- Result Generation & Viewing ---
+
+        async function generateResults(electionId) {
+            if (!confirm("Trigger Consensus Algorithm to generate final results?")) return;
+
+            try {
+                const button = event.target;
+                const originalText = button.innerText;
+                button.innerText = "Processing Consensus...";
+                button.disabled = true;
+
+                const res = await fetch(`${API_BASE}/admin/generate-results`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ electionId })
+                });
+
+                const data = await res.json();
+                button.innerText = originalText;
+                button.disabled = false;
+
+                if (data.success) {
+                    showResultModal(data.result);
+                    loadElections();
+                } else {
+                    alert('Consensus Failed: ' + data.message);
+                }
+            } catch (e) {
+                console.error("Result generation failed", e);
+                alert("Failed to generate results");
+            }
+        }
+
+        async function viewResults(electionId) {
+            try {
+                const res = await fetch(`${API_BASE}/results/${electionId}`);
+                const data = await res.json();
+                if (data.success) {
+                    showResultModal(data.result);
+                } else {
+                    alert('Results not available: ' + data.message);
+                }
+            } catch (e) {
+                alert("Error fetching results");
+            }
+        }
+
+        function showResultModal(result) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+
+            result.tallies.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.innerHTML = `
+                    <span><strong>${t.candidateName}</strong> (${t.partyName})</span>
+                    <span><strong>${t.voteCount}</strong> Votes</span>
+                `;
+                container.appendChild(div);
+            });
+
+            // Consensus Details
+            const nodes = result.nodeSignatures.map(n => `<span class="node-tag">${n.nodeId} ✓</span>`).join('');
+            document.getElementById('consensusDetails').innerHTML = `
+                <div><strong>Total Votes Processed:</strong> ${result.totalVotes}</div>
+                <div style="margin-top:5px"><strong>Validating Nodes:</strong> ${nodes}</div>
+                <div style="margin-top:5px; word-break: break-all;"><strong>Final Block Hash:</strong> <br><small>${result.finalHash}</small></div>
+            `;
+
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        // Expose to global scope
+        window.deleteElection = deleteElection;
+        window.openExtendModal = openExtendModal;
+        window.closeExtendModal = closeExtendModal;
+        window.submitExtension = submitExtension;
+        window.generateResults = generateResults;
+        window.viewResults = viewResults;
+        window.closeResultModal = closeResultModal;
+
+    </script>
+
+    <div class="modal-overlay" id="extendModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Extend Election</h2>
+            <p class="modal-message">Select a new end date and time.</p>
+            <input type="hidden" id="extendElectionId">
+            <div class="form-group" style="text-align: left;">
+                <label>New End Date & Time</label>
+                <div style="display: flex; gap: 1rem;">
+                    <input type="date" id="extendDate" required style="flex:1">
+                    <input type="time" id="extendTime" required style="flex:1">
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button class="modal-btn" onclick="closeExtendModal()"
+                    style="background: #ccc; color: #333;">Cancel</button>
+                <button class="modal-btn" onclick="submitExtension()">Extend</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <div class="success-icon-large">✓</div>
+            <h2 class="modal-title">Success!</h2>
+            <p class="modal-message" id="successMessage">Operation completed successfully.</p>
+            <button class="modal-btn" onclick="closeSuccessModal()">Continue</button>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <h2 class="modal-title">Election Results</h2>
+            <p class="modal-message">Consensus reached via Decentralized Voting Protocol</p>
+
+            <div id="resultsContainer" style="margin-bottom: 1.5rem;">
+                <!-- Result items added here -->
+            </div>
+
+            <div class="consensus-info">
+                <div
+                    style="font-weight: bold; border-bottom: 1px solid #ddd; margin-bottom: 10px; padding-bottom: 5px;">
+                    🛡️ Consensus Mechanism Proof
+                </div>
+                <div id="consensusDetails">
+                    <!-- Proof info added here -->
+                </div>
+            </div>
+
+            <button class="modal-btn" onclick="closeResultModal()" style="margin-top: 1.5rem;">Close</button>
+        </div>
+    </div>
+
+</body>
+
+</html>

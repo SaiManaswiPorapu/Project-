@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Secure Voting System</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --trust-teal: #0d9488;
+            --accent-gold: #f59e0b;
+            --deep-navy: #0f172a;
+            --success-green: #10b981;
+            --error-red: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.92) 0%, rgba(13, 148, 136, 0.92) 100%),
+                url('data:image/svg+xml,<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="%230f172a"/><rect width="1920" height="1080" fill="url(%23grid)"/></svg>');
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 3rem;
+            animation: slideUp 0.6s ease-out;
+            position: relative;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: var(--trust-teal);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--primary-blue);
+            transform: translateX(-3px);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-header p {
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--deep-navy);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Source Sans 3', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--trust-teal);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1);
+        }
+
+        .verify-button-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .verify-button {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
+        }
+
+        .verify-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(30, 58, 138, 0.4);
+        }
+
+        .verify-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .user-details-section {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(13, 148, 136, 0.08) 100%);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            animation: slideIn 0.4s ease;
+        }
+
+        .user-details-section h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary-blue);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .verification-notice {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .details-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.9rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .detail-value {
+            color: var(--deep-navy);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .confirm-button,
+        .cancel-button {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-button {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .confirm-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .cancel-button {
+            background: white;
+            color: var(--error-red);
+            border: 2px solid var(--error-red);
+        }
+
+        .cancel-button:hover {
+            background: var(--error-red);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .fingerprint-auth {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.05) 0%, rgba(13, 148, 136, 0.05) 100%);
+            border: 2px dashed var(--trust-teal);
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            margin: 2rem 0;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fingerprint-visual {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .fingerprint-visual svg {
+            width: 100%;
+            height: 100%;
+            stroke: var(--trust-teal);
+            transition: all 0.3s ease;
+        }
+
+        .fingerprint-visual.scanning svg {
+            stroke: var(--accent-gold);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .fingerprint-visual.success svg {
+            stroke: var(--success-green);
+        }
+
+        .fingerprint-visual.error svg {
+            stroke: var(--error-red);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.6;
+                transform: scale(1.08);
+            }
+        }
+
+        .fingerprint-auth h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary-blue);
+            margin-bottom: 0.8rem;
+            font-size: 1.5rem;
+        }
+
+        .fingerprint-auth p {
+            color: #64748b;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .auth-button {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%);
+            color: white;
+            border: none;
+            padding: 1.1rem 3rem;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
+        }
+
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(30, 58, 138, 0.4);
+        }
+
+        .auth-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status-message.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+            border: 1px solid var(--success-green);
+            display: block;
+        }
+
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-red);
+            border: 1px solid var(--error-red);
+            display: block;
+        }
+
+        .status-message.scanning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+            display: block;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 2rem 0;
+            color: #94a3b8;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .divider span {
+            padding: 0 1rem;
+            font-size: 0.9rem;
+        }
+
+        .file-upload-section {
+            text-align: center;
+        }
+
+        .file-input-wrapper {
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--trust-teal);
+            background: rgba(13, 148, 136, 0.05);
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 2rem;
+            color: #64748b;
+        }
+
+        .register-link a {
+            color: var(--trust-teal);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .register-link a:hover {
+            color: var(--primary-blue);
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 2rem;
+            }
+
+            .logo-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .fingerprint-visual {
+                width: 120px;
+                height: 120px;
+            }
+
+            .confirmation-buttons {
+                flex-direction: column;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 0.3rem;
+                padding: 0.7rem 0;
+            }
+
+            .detail-value {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <a href="voting-landing.html" class="back-link">← Back to Home</a>
+        <div class="logo-header">
+            <h1>🗳️ Secure Login</h1>
+            <p>Biometric Authentication</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="voterId">Voter ID Number</label>
+                <input type="text" id="voterId" name="voterId" required placeholder="Enter your voter ID">
+            </div>
+
+            <div class="form-group">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob" name="dob" required>
+            </div>
+
+            <div class="verify-button-container">
+                <button type="button" class="verify-button" id="verifyButton">
+                    Verify & Proceed to Fingerprint
+                </button>
+            </div>
+
+            <!-- User Details Verification Section (hidden initially) -->
+            <div class="user-details-section" id="userDetailsSection" style="display: none;">
+                <h3>📋 Verify Your Information</h3>
+                <p class="verification-notice">Please confirm your details before proceeding with fingerprint
+                    authentication</p>
+
+                <div class="details-card">
+                    <div class="detail-row">
+                        <span class="detail-label">Full Name:</span>
+                        <span class="detail-value" id="displayFullName">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Voter ID:</span>
+                        <span class="detail-value" id="displayVoterId">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Date of Birth:</span>
+                        <span class="detail-value" id="displayDob">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value" id="displayEmail">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Phone:</span>
+                        <span class="detail-value" id="displayPhone">-</span>
+                    </div>
+                </div>
+
+                <div class="confirmation-buttons">
+                    <button type="button" class="confirm-button" id="confirmButton">
+                        ✓ Details Correct - Proceed to Fingerprint
+                    </button>
+                    <button type="button" class="cancel-button" id="cancelButton">
+                        ✕ Not Me - Try Again
+                    </button>
+                </div>
+            </div>
+
+            <div class="fingerprint-auth" id="fingerprintAuthSection" style="display: none;">
+                <div class="fingerprint-visual" id="fingerprintVisual">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+                        <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+                        <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+                        <path d="M2 12a10 10 0 0 1 18-6" />
+                        <path d="M2 16h.01" />
+                        <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+                        <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+                        <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+                        <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+                    </svg>
+                </div>
+                <h3>Authenticate with Fingerprint</h3>
+                <p>Place your finger on the scanner or upload your fingerprint</p>
+
+                <button type="button" class="auth-button" id="scanButton">
+                    Scan Fingerprint
+                </button>
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+                <div class="file-upload-section">
+                    <div class="file-input-wrapper">
+                        <label class="file-input-label" for="fingerprintFile">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                            <span id="fileLabel">Upload Fingerprint</span>
+                        </label>
+                        <input type="file" id="fingerprintFile" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+        </form>
+
+        <div class="register-link">
+            Don't have an account? <a href="register.html">Register here</a>
+        </div>
+    </div>
+
+    <script>
+        const voterId = document.getElementById('voterId');
+        const dob = document.getElementById('dob');
+        const verifyButton = document.getElementById('verifyButton');
+        const userDetailsSection = document.getElementById('userDetailsSection');
+        const confirmButton = document.getElementById('confirmButton');
+        const cancelButton = document.getElementById('cancelButton');
+        const fingerprintAuthSection = document.getElementById('fingerprintAuthSection');
+        const fingerprintFile = document.getElementById('fingerprintFile');
+        const scanButton = document.getElementById('scanButton');
+        const statusMessage = document.getElementById('statusMessage');
+        const fingerprintVisual = document.getElementById('fingerprintVisual');
+        const fileLabel = document.getElementById('fileLabel');
+
+        let fingerprintData = null;
+        let currentUser = null;
+
+        // Handle verify button click
+        verifyButton.addEventListener('click', async function () {
+            if (!voterId.value) {
+                alert('❌ Please enter your Voter ID');
+                voterId.focus();
+                return;
+            }
+
+            if (!dob.value) {
+                alert('❌ Please enter your Date of Birth');
+                dob.focus();
+                return;
+            }
+
+            try {
+                // Call Backend API
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        voterId: voterId.value,
+                        dob: dob.value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Store user data in session (optional, for other pages)
+                    currentUser = data.user;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser)); // Keep for session management
+
+                    displayUserDetails(currentUser);
+
+                    // Update verify button
+                    verifyButton.textContent = '✓ Details Retrieved';
+                    verifyButton.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                    verifyButton.disabled = true;
+
+                    // Show user details section
+                    userDetailsSection.style.display = 'block';
+                    setTimeout(() => {
+                        userDetailsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                } else {
+                    alert('❌ ' + (data.message || 'Login failed'));
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('❌ Connection failed. Ensure server is running.');
+            }
+        });
+
+        // Display user details in the card
+        function displayUserDetails(user) {
+            document.getElementById('displayFullName').textContent = user.fullName || 'N/A';
+            document.getElementById('displayVoterId').textContent = user.voterId || voterId.value;
+
+            // Format date nicely
+            const dobDate = new Date(user.dob);
+            const formattedDob = dobDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('displayDob').textContent = formattedDob;
+
+            document.getElementById('displayEmail').textContent = user.email || 'Not provided';
+            document.getElementById('displayPhone').textContent = user.phone || 'N/A';
+        }
+
+        // Handle confirm button - proceed to fingerprint
+        confirmButton.addEventListener('click', function () {
+            // Hide user details section
+            userDetailsSection.style.display = 'none';
+
+            // Show fingerprint section
+            fingerprintAuthSection.style.display = 'block';
+
+            // Scroll to fingerprint section
+            setTimeout(() => {
+                fingerprintAuthSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        });
+
+        // Handle cancel button - reset form
+        cancelButton.addEventListener('click', function () {
+            if (confirm('Are you sure you want to start over?')) {
+                // Reset form
+                voterId.value = '';
+                dob.value = '';
+                currentUser = null;
+
+                // Hide details section
+                userDetailsSection.style.display = 'none';
+
+                // Reset verify button
+                verifyButton.textContent = 'Verify & Proceed to Fingerprint';
+                verifyButton.style.background = 'linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%)';
+                verifyButton.disabled = false;
+
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                // Focus on voter ID
+                voterId.focus();
+            }
+        });
+
+        // Handle file upload
+        fingerprintFile.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                fileLabel.textContent = file.name;
+                authenticateFingerprint(file);
+            }
+        });
+
+        // Handle fingerprint scanner
+        scanButton.addEventListener('click', function () {
+            simulateFingerprintScan();
+        });
+
+        function authenticateFingerprint(file) {
+            statusMessage.className = 'status-message scanning';
+            statusMessage.textContent = '🔍 Verifying credentials...';
+            fingerprintVisual.classList.add('scanning');
+            scanButton.disabled = true;
+
+            // Convert file to base64
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                fingerprintData = e.target.result;
+
+                // Simulate verification
+                setTimeout(() => {
+                    verifyFingerprint();
+                }, 2000);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function simulateFingerprintScan() {
+            statusMessage.className = 'status-message scanning';
+            statusMessage.textContent = '🔍 Place your finger on the scanner...';
+            fingerprintVisual.classList.add('scanning');
+            scanButton.disabled = true;
+
+            // Simulate scanning
+            setTimeout(() => {
+                fingerprintData = 'scanned_fingerprint_data_' + Date.now();
+                verifyFingerprint();
+            }, 3000);
+        }
+
+        async function verifyFingerprint() {
+            const voterIdValue = voterId.value;
+
+            if (!fingerprintData) {
+                statusMessage.className = 'status-message error';
+                statusMessage.textContent = '❌ Please provide fingerprint!';
+                fingerprintVisual.classList.remove('scanning');
+                fingerprintVisual.classList.add('error');
+                scanButton.disabled = false;
+                return;
+            }
+
+            statusMessage.className = 'status-message scanning';
+            statusMessage.textContent = '🔍 Verifying with backend...';
+
+            try {
+                const response = await fetch('/api/authenticate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        voterId: voterIdValue,
+                        fingerprint: fingerprintData
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    statusMessage.className = 'status-message success';
+                    statusMessage.textContent = `✓ Authentication successful!`;
+                    fingerprintVisual.classList.remove('scanning');
+                    fingerprintVisual.classList.add('success');
+
+                    // Allow redirect
+                    setTimeout(() => {
+                        window.location.href = 'vote.html';
+                    }, 1500);
+                } else {
+                    throw new Error(result.message || 'Authentication failed');
+                }
+
+            } catch (error) {
+                console.error('Auth error:', error);
+                statusMessage.className = 'status-message error';
+                statusMessage.textContent = `❌ ${error.message}`;
+                fingerprintVisual.classList.remove('scanning');
+                fingerprintVisual.classList.add('error');
+                scanButton.disabled = false;
+
+                setTimeout(() => {
+                    fingerprintVisual.classList.remove('error');
+                    statusMessage.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+    </script>
+</body>
+
+</html>
